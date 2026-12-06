@@ -1,0 +1,19 @@
+{
+  // H3 Forge - Comfy canvas + automatic dataset builder
+  "name": "h3-forge",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "h3-forge",
+      "database_id": "6f0e2c1a-8a4d-4f3b-9a51-2d1c7b6e5f40"
+    }
+  ]
+}
