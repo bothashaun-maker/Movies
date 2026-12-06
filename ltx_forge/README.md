@@ -1,84 +1,92 @@
 # LTX Forge
 
-LTX-2.5 22B lip-sync avatars (image + audio → video) driven from a Comfy-style canvas, hosted on Cloudflare.
-
-Built as a working example of the `notebooks/h3_complete` pattern in this repo: modular stages, pinned + checksummed
-weights, a real workflow, a `cloudflared` tunnel, verified MP4 output.
+LTX-2.5 22B **lip-sync avatars**: one reference image + one audio clip -> a talking / singing video, driven from a
+Comfy-style canvas, with a `cloudflared` tunnel. Built on the `notebooks/h3_complete` pattern: modular stages, pinned
+engine, checksummed binaries, pre-packed weights, live MP4 output.
 
 ```
 ltx_forge/
-  builder/   React 19 + Vite 7 front end and a Cloudflare Worker (plain fetch router + D1)
-  runner/    ltx_avatar_kaggle.ipynb — Kaggle notebook: provision, engine, tunnel registration
+  builder/  LTX25_LipSync_Build_Kaggle_Dataset.ipynb   packs the ~41 GB lip-sync weights -> private Kaggle dataset
+  runner/   LTX25_LipSync_Runner_Kaggle.ipynb           Wan2GP engine on :7860 behind cloudflared, 2x T4
+  app/      web canvas: React 19 + Vite 7 front end, Cloudflare Worker (fetch router + D1)
 ```
 
-Live: https://h3-forge-9vorb6.freebuff.site
+Live canvas: https://h3-forge-9vorb6.freebuff.site
 
-## Ports (do not mix them up)
+## 1. Builder — pack the weights once
 
-| Process | Port | Protocol |
-| --- | --- | --- |
-| LTX-2.5 notebook (Wan2GP + Gradio) | **7860** | Gradio `/info`, `/call`, `/upload`, `/file=` |
-| h3_complete ComfyUI stack | 8188 | ComfyUI `/prompt`, `/history`, `/object_info`, `/view` |
+`builder/LTX25_LipSync_Build_Kaggle_Dataset.ipynb` · Accelerator **None**, Internet **ON**.
 
-The tunnel cell in the app's settings points `cloudflared` at `http://127.0.0.1:7860` and POSTs the resulting
-trycloudflare URL to `/api/tunnel`, so no URL is copied by hand.
+1. Cell 1 pulls, in parallel, everything the lip-sync engine loads from ungated public repos into
+   `/kaggle/temp/ltx25-lipsync-assets` and writes `assets.json`:
 
-## Builder
+   | Stage | File | GB |
+   | --- | --- | --- |
+   | DiT | `ltx-2.5-22b-distilled_diffusion_model_int8_convrot.safetensors` | 19.48 |
+   | Text encoder | `gemma4-12b-ltx-v1/gemma4-12b-ltx-v1_int8_convrot.safetensors` + tokenizer | 12.92 |
+   | Projection | `ltx-2.5-22b_text_embedding_projection_bf16` | 2.31 |
+   | Connectors | video / audio `embeddings_connector_int8_convrot` | 2.03 |
+   | VAEs + vocoder | `video_vae_bf16`, `audio_vae_bf16`, `vocoder_bf16` | 1.82 |
+   | Upscaler | `ltx-2.5-spatial-upscaler-x2-1.0_bf16` (loader requirement) | 1.00 |
+   | Tunnel | `cloudflared` 2026.10.3, sha256 `053b80b0…dab0` | — |
+
+   Source: `DeepBeepMeep/LTX-2`. Nothing passes through your PC, no HF token needed.
+2. Cell 2 publishes it **privately** with `kagglehub.dataset_upload` as `<KAGGLE_USERNAME>/ltx25-lipsync-assets`.
+   Above `SHARD_GB` (19 GB) it splits into `-part2`, `-part3` … with hardlinks and uploads one dataset per shard;
+   attach **all** of them in the runner. Re-running uploads a new version.
+
+Publishing auth: Add-ons > Secrets > `KAGGLE_USERNAME` + `KAGGLE_KEY`, attached to the notebook.
+
+## 2. Runner — engine + tunnel
+
+`runner/LTX25_LipSync_Runner_Kaggle.ipynb` · Accelerator **GPU T4 x2**, Internet **ON**.
+
+1. **Add Input > Your Datasets >** `ltx25-lipsync-assets` (plus any `-partN`).
+2. **Step 1** settings: `LTX25_MODE=a2v`, seed, duration, prompt, optional reference image / audio paths.
+3. **Step 2** provision: Wan2GP pinned `f02a38275fa43057ea75814e8ef4368e5530dcf2`, `comfy-kitchen==0.2.35`,
+   `optimum-quanto==0.2.7`, `gradio==5.29.0`. Weights already in `/kaggle/input` are **symlinked** into
+   `/kaggle/tmp/ltx25_models`; only missing files are downloaded.
+4. **Step 3** launch: loads the model once, serves the Gradio UI on `:7860`. Both T4s compute every step together
+   (tensor parallel, INT8 ConvRot GEMMs), Gemma-4 pinned in RAM.
+5. **Step 4** tunnel: `cloudflared` on `:7860` (sha256 verified), prints the `*.trycloudflare.com` link and POSTs it to
+   `POST /api/tunnel` so the canvas can queue without a copied URL.
+6. Last cell: zips `/kaggle/working/outputs` into `clips.zip` for the Output panel.
+
+T4 guidance: 384-480p, up to ~10 s, 8 steps is the sweet spot; extra lip-sync guidance above 1 pulls harder on the
+mouth at ~2x time per step.
+
+## 3. Canvas app
 
 ```bash
-cd builder
-bun install
-bun run typecheck
-bun run build          # tsc + vite build -> dist/
+cd app
+bun install && bun run typecheck && bun run build
 bunx wrangler dev --port 8787 --local
 ```
 
-Deploy target is a Cloudflare Worker with static assets and a D1 database (`DB`). `sites.manifest.json` describes the
-upload (entrypoint `build/worker/index.js`, assets `./dist`, SPA fallback).
+Cloudflare Worker + static assets + D1 (`DB`); `sites.manifest.json` points at `build/worker/index.js` and `dist/`.
 
 Routes:
 
-- `GET /api/health`, `GET|PUT /api/settings` — backend URL + row/job counts
-- `POST /api/tunnel` — notebook registers its trycloudflare URL
-- `POST /api/comfy/test|validate|queue`, `GET /api/comfy/job|view` — ComfyUI proxy with a node-catalog validator
-- `GET /api/gradio/info|runs`, `POST /api/gradio/run|upload`, `GET /api/gradio/run|file` — Gradio runner (LTX)
-- `POST /api/datasets/:id/build|expand`, `GET /api/datasets/:id/export` — automatic dataset builder (JSONL + manifest)
-- `POST /api/crawl` — recursive spider (robots.txt, depth ≤ 3, 40 pages, same host, sitemap seeding)
+- `GET /api/health`, `GET|PUT /api/settings` — tunnel URL + row/job counts
+- `POST /api/tunnel` — runner registers its trycloudflare URL
+- `POST /api/gradio/info|run|upload`, `GET /api/gradio/run|file|runs` — Gradio proxy (`/info`, `/call`, SSE poll)
+- `POST /api/comfy/test|validate|queue`, `GET /api/comfy/job|view` — ComfyUI proxy + node-catalog validator
+- `POST /api/datasets/:id/build|expand`, `GET /api/datasets/:id/export` — dataset builder (JSONL + manifest)
+- `POST /api/crawl` — recursive spider (robots.txt, depth <= 3, 40 pages, sitemap seeding)
 
-## Canvas workflow → Gradio mapping
+The canvas `LTX-2.5 · lip-sync (tunnel)` template is `LoadImage` + `LoadAudio` -> `LTXAvatarLipSync` -> `SaveVideo`.
+Queue opens a review dialog first: discovered `POST /call/{api}` + SSE endpoint, the parameter mapping table
+(Gradio param -> canvas source -> value), and uploads for the image and audio.
 
-The LTX tab of the canvas is the template `LTX-2.5 · lip-sync (tunnel)`:
+### Ports — do not mix them up
 
-`LoadImage` ─┐
-`LoadAudio` ─┴→ `LTXAvatarLipSync` → `SaveVideo`
+| Process | Port | Protocol |
+| --- | --- | --- |
+| LTX-2.5 lip-sync runner (this repo) | **7860** | Gradio `/info`, `/call`, `/upload`, `/file=` |
+| h3_complete ComfyUI stack | 8188 | ComfyUI `/prompt`, `/history`, `/object_info`, `/view` |
 
-Because the notebook is a Gradio app, **Queue** does not post to ComfyUI. It opens a review dialog that shows, before
-anything is sent:
+## Status
 
-- the discovered endpoint (`POST {origin}/call/{api_name}`, SSE at `GET {origin}/call/{api_name}/{event_id}`)
-- a parameter table: Gradio parameter → canvas source → value sent, with notebook defaults marked
-- upload controls for the reference image and audio clip (paths are written back into `LoadImage` / `LoadAudio`)
-
-Mapping rules: image component → `LoadImage.image`; audio component → `LoadAudio.audio`; prompt/caption textbox →
-`LTXAvatarLipSync.prompt`; seed / steps / fps / resolution / mode fields → the matching node widgets; every other
-parameter keeps the notebook's own default. The sampler node's `class_type` is editable but only affects exported
-workflow JSON — no Comfy class name is guessed at queue time.
-
-## Dataset builder
-
-Parses notebooks (`.ipynb`), settings modules (`.py`), Comfy API/UI workflows (`.json`), YouTube descriptions and
-GitHub directories into generation rows, then expands seeds/aspects/durations and dedupes. Export is JSONL plus a
-manifest. A spider can crawl a docs site first (robots.txt, depth and page caps, sitemap seeding).
-
-## Runner
-
-`runner/ltx_avatar_kaggle.ipynb` on Kaggle (2× T4):
-
-1. Settings — `LTX25_MODE=a2v`, model dir `/kaggle/tmp/ltx25_models`, 384p / 480p / 704p, 4 or 8 steps.
-2. Provisioning — Wan2GP pinned `f02a38275fa43057ea75814e8ef4368e5530dcf2`, `gradio==5.29.0`, ~40 GB of int8 weights.
-3. Engine — Wan2GP Gradio app on `:7860`.
-4. Tunnel — pinned `cloudflared` 2026.10.3 (sha256 `053b80b0a23031a038fdbf3c073f59f82b8f1f152aa67971d7383ffafc0dbab0`) on
-   `:7860`, registers the trycloudflare URL at `/api/tunnel`.
-
-Renders were not executed in CI — the notebook needs a live Kaggle T4 session.
-
+The builder and runner have not been executed against a live Kaggle session here: no T4 run, no dataset published,
+no render produced. Everything above is the pinned configuration plus the checksum-verified binaries, reviewed but
+unrun.
