@@ -82,18 +82,3 @@ manifest. A spider can crawl a docs site first (robots.txt, depth and page caps,
 
 Renders were not executed in CI — the notebook needs a live Kaggle T4 session.
 
-## Notebooks
-
-All LTX notebooks used by this stack. Upload any of them to Kaggle → *File → Import notebook*.
-
-| Notebook | What it does |
-| --- | --- |
-| `runner/ltx_avatar_kaggle.ipynb` | **This project's runner** — LTX-2.5 22B lip-sync avatar, Gradio engine on `:7860`, registers its URL at `POST /api/tunnel` for the canvas. |
-| `notebooks/ltx-2-5-22b-distilled-lip-sync-avatar-audio.ipynb` | Upstream AIQuest LTX-2.5 22B distilled lip-sync avatar + audio (engine this runner is based on). |
-| `notebooks/ltx-2-5-22b-distilled-video-generator.ipynb` | Upstream AIQuest LTX-2.5 22B distilled video generator. |
-| `notebooks/ltx-2-3-a2v-q4-kaggle.ipynb` | LTX-2.3 A2V Q4 (audio-to-video, older engine). |
-| `notebooks/ltx-2-3-22b-kaggle-p100-by-aiquest.ipynb` | LTX-2.3 22B, P100 profile. |
-| `notebooks/ltx-2-3-22b-distilled-1-1-q4-t2v-kaggle.ipynb` | LTX-2.3 Q4 distilled text-to-video. |
-| `notebooks/ltx-2-3-22b-msr-ref-distilled-1-1-kaggle.ipynb` | LTX-2.3 MSR-REF distilled. |
-
-The `notebooks/` files are copied verbatim from [`TeamAIQ/Colab-notebooks`](https://github.com/TeamAIQ/Colab-notebooks) (`kaggle_notebooks/`); upstream credit to AIQuest.
