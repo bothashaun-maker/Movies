@@ -35,7 +35,7 @@ These names describe presets, not measured quality or speed guarantees. Actual T
 ## Start rendering
 
 1. Open Kaggle and create a **New Notebook**.
-2. Choose **File → Import Notebook → GitHub/URL**. Paste `https://github.com/bothashaun-maker/Movies/blob/main/H3_Next_T4.ipynb`.
+2. Choose **File → Import Notebook → GitHub/URL**. Paste `https://github.com/bothashaun-maker/Movies/blob/main/LTX-Director/H3_Next_T4.ipynb`.
 3. Set **Accelerator: GPU T4 ×2** and **Internet: ON**. Stop your older ComfyUI session first.
 4. If you have saved the new model packs below, use **Add Input → Your Datasets** to attach them. Otherwise, the required files download automatically.
 5. Press the Play button on the notebook's single code cell. Wait for the ComfyUI Cloudflare link and open it. Keep Kaggle running while you use ComfyUI.
@@ -53,7 +53,7 @@ The automatic Dataset builder measures free space in working and temporary stora
 
 You need **four saved model packs shared by all three new workflows**, not one dataset per workflow. Together they use about **62 GiB**. You may skip DenoMix's pack if you only use Singularity. Selecting DenoMix later will download its missing checkpoint.
 
-1. Create a new Kaggle notebook. Import `https://github.com/bothashaun-maker/Movies/blob/main/H3_Next_Model_Packs.ipynb`.
+1. Create a new Kaggle notebook. Import `https://github.com/bothashaun-maker/Movies/blob/main/LTX-Director/H3_Next_Model_Packs.ipynb`.
 2. Name it **H3 Next Models - Singularity**. Set **Accelerator: None**, **Internet: ON**, and keep it private.
 3. Leave `PACK = 'singularity'` and `AUTO_CREATE_DATASET = True` near the top of the code cell.
 4. Open **Add-ons → Secrets**. Add your Kaggle API token under **KAGGLE_API_TOKEN** and enable it for this notebook. Do not paste the token into code. Set `DATASET_OWNER` to your Kaggle username if automatic detection does not work.

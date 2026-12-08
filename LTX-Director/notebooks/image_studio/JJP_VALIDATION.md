@@ -29,7 +29,7 @@ Local verification:
 
 Not verified: full Kaggle/T4 startup or generation, optional FLUX3 inference, live private Dataset upload/processing, user-photo fidelity, final image quality or platform publication. Face weights remain non-commercial research only. Output exports are marked for human review, not automatically approved.
 
-Rebuild from repository root:
+Rebuild from the LTX-Director folder:
 
 ```sh
 python notebooks/image_studio/build.py --output Image_Studio_Kaggle_v6.ipynb

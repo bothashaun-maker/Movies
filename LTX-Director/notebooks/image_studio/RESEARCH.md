@@ -59,7 +59,7 @@ Not validated: Kaggle GPU startup, T4 inference or memory peaks. Also not valida
 
 ## Rebuild and test
 
-From the repository root:
+From the LTX-Director folder:
 
 ```sh
 python notebooks/image_studio/build.py --output Image_Studio_Kaggle_v2.ipynb

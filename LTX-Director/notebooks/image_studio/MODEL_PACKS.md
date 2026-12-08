@@ -24,7 +24,7 @@ The face pack contains InSwapper 128 and the buffalo_l archive from pinned Gouri
 
 Seven synthetic/local pack checks cover repeat reuse, corruption preservation, partial-download restart, durable input copying, shared-catalog/notebook compilation, explicit private Dataset creation arguments and failed-upload reporting. These do not establish successful live Kaggle upload. The face workflow additionally passes real CPU model detection/swap checks and local ComfyUI/browser checks. Full Kaggle setup, Dataset creation/processing and T4 generation remain unverified.
 
-Rebuild from repository root:
+Rebuild from the LTX-Director folder:
 
 ```sh
 python notebooks/image_studio/build_assets.py
@@ -32,4 +32,4 @@ python notebooks/image_studio/build.py --output Image_Studio_Kaggle_v4.ipynb
 python notebooks/image_studio/test_assets.py
 ```
 
-The asset builder writes its notebook beside its source. Copy it to the repository root for publication. The existing v1–v3 notebooks remain available. Save generated images independently: model packs do not back up output pictures.
+The asset builder writes its notebook beside its source. Copy it to the LTX-Director folder for publication. The existing v1–v3 notebooks remain available. Save generated images independently: model packs do not back up output pictures.

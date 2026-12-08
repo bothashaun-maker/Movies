@@ -4,7 +4,7 @@ Your movie-creation adaptation of the supplied **JJP Launch System**, including 
 
 - [Read the complete guide](JJP_MOVIE_LAUNCH_SYSTEM.md)
 - [Open the printable PDF](JJP_MOVIE_LAUNCH_SYSTEM.pdf)
-- [Download the complete kit](https://github.com/bothashaun-maker/Movies/raw/refs/heads/main/docs/movie_launch/JJP_MOVIE_LAUNCH_KIT.zip)
+- [Download the complete kit](https://github.com/bothashaun-maker/Movies/raw/refs/heads/main/LTX-Director/docs/movie_launch/JJP_MOVIE_LAUNCH_KIT.zip)
 
 **Start with Section 00:** make one 15-second scene from an approved reference, edit it to your song, then test upscaling. Section 03 tells you exactly which model packs to attach. Section 07 covers the Movie Upscaler's two workflows, settings, audio, pauses, recovery and saving.
 
@@ -32,4 +32,4 @@ The PDF has 18 pages. Local Markdown targets, all CSV row widths, the eight epis
 
 ## Rebuild the downloadable documents
 
-`build_pdf.py` reads the Markdown guide and templates. It needs Python, `reportlab==4.4.9` and DejaVu Sans system fonts. Run `python docs/movie_launch/build_pdf.py` from the repository root. It writes only the PDF and ZIP in this directory. The downloadable ZIP includes the guide, PDF and templates. Its GitHub-relative Markdown links work when browsing the repository, while the PDF contains full GitHub links.
+`build_pdf.py` reads the Markdown guide and templates. It needs Python, `reportlab==4.4.9` and DejaVu Sans system fonts. Run `python docs/movie_launch/build_pdf.py` from the LTX-Director folder. It writes only the PDF and ZIP in this directory. The downloadable ZIP includes the guide, PDF and templates. Its GitHub-relative Markdown links work when browsing the repository, while the PDF contains full GitHub links.

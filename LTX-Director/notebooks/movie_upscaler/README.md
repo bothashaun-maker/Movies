@@ -141,7 +141,7 @@ full-size or film-length jobs, full 3.94 GiB pack build/attachment, live public
 Kaggle tunnel access, comparative restoration quality. No GPU benchmark numbers
 or claim of best visual quality are inferred from these checks.
 
-Rebuild and tests from repository root:
+Rebuild and tests from the LTX-Director folder:
 
 ```sh
 python notebooks/movie_upscaler/build.py
