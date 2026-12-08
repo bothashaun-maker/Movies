@@ -32,7 +32,7 @@ Live canvas: https://h3-forge-9vorb6.freebuff.site
 
    Source: `DeepBeepMeep/LTX-2`. Nothing passes through your PC, no HF token needed.
 2. Cell 2 publishes it **privately** with `kagglehub.dataset_upload` as `<KAGGLE_USERNAME>/ltx25-lipsync-assets`.
-   Above `SHARD_GB` (19 GB) it splits into `-part2`, `-part3` … with hardlinks and uploads one dataset per shard;
+   Above `SHARD_GB` (19 GB) it splits into `-part2`, `-part3` … with hardlinks and uploads one dataset per shard.
    attach **all** of them in the runner. Re-running uploads a new version.
 
 Publishing auth: Add-ons > Secrets > `KAGGLE_USERNAME` + `KAGGLE_KEY`, attached to the notebook.
